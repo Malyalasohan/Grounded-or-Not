@@ -1,0 +1,112 @@
+$ python checker.py --source examples/source.txt --answer examples/supported.txt
+Groundedness: 100% (3/3 supported)
+
+Verdict       Count    Share
+------------  -----  -------
+supported         3   100.0%
+uncertain         0     0.0%
+unsupported       0     0.0%
+
+[1] supported | cosine 1.0000
+  Claim: Northstar launched a solar ferry in Kochi on March 14, 2025.
+  Evidence [S1]: "Northstar launched a solar ferry in Kochi on 14 March 2025."
+
+[2] supported | cosine 1.0000
+  Claim: Solar panels supply 65 percent of the ferry's daily energy.
+  Evidence [S4]: "Solar panels supply 65% of the ferry's daily energy."
+
+[3] supported | cosine 0.8680
+  Claim: The ferry carries 120 passengers on each trip.
+  Evidence [S2]: "The ferry carries 120 passengers on each trip across the harbour."
+
+$ python checker.py --source examples/source.txt --answer examples/hallucinated.txt
+Groundedness: 20% (1/5 supported)
+
+Verdict       Count    Share
+------------  -----  -------
+supported         1    20.0%
+uncertain         1    20.0%
+unsupported       3    60.0%
+
+[1] supported | cosine 1.0000
+  Claim: The operator offers free bicycle parking at the terminal.
+  Evidence [S3]: "The operator offers free bicycle parking at the terminal."
+
+[2] supported -> unsupported | cosine 0.8592
+  Claim: Northstar launched a solar ferry in Mumbai on 14 March 2025.
+  Evidence [S1]: "Northstar launched a solar ferry in Kochi on 14 March 2025."
+  Reason: Entity mismatch: Mumbai vs Kochi in evidence.
+
+[3] supported -> unsupported | cosine 0.8592
+  Claim: Northstar launched a solar ferry in Kochi on 14 April 2025.
+  Evidence [S1]: "Northstar launched a solar ferry in Kochi on 14 March 2025."
+  Reason: Date mismatch: 2025-04-14 vs 2025-03-14 in evidence.
+
+[4] uncertain | cosine 0.3752
+  Claim: The ferry offers free weekend tours.
+  Evidence [S3]: "The operator offers free bicycle parking at the terminal."
+
+[5] unsupported | cosine 0.0000
+  Claim: Astronauts grow strawberries aboard orbital stations.
+  Evidence [S1]: "Northstar launched a solar ferry in Kochi on 14 March 2025."
+  Reason: No shared terms. All source sentences tied at zero.
+
+$ python checker.py --source examples/source.txt --answer examples/changed-number.txt
+Groundedness: 0% (0/2 supported)
+
+Verdict       Count    Share
+------------  -----  -------
+supported         0     0.0%
+uncertain         0     0.0%
+unsupported       2   100.0%
+
+[1] supported -> unsupported | cosine 0.8593
+  Claim: The ferry carries 180 passengers on each trip across the harbour.
+  Evidence [S2]: "The ferry carries 120 passengers on each trip across the harbour."
+  Reason: Number mismatch: 180 vs 120 in evidence.
+
+[2] supported -> unsupported | cosine 0.8400
+  Claim: Solar panels supply 85% of the ferry's daily energy.
+  Evidence [S4]: "Solar panels supply 65% of the ferry's daily energy."
+  Reason: Number mismatch: 85% vs 65% in evidence.
+
+$ python checker.py --source examples/source.txt --answer examples/negated.txt
+Groundedness: 0% (0/1 supported)
+
+Verdict       Count    Share
+------------  -----  -------
+supported         0     0.0%
+uncertain         0     0.0%
+unsupported       1   100.0%
+
+[1] supported -> unsupported | cosine 0.9073
+  Claim: The operator never offers free bicycle parking at the terminal.
+  Evidence [S3]: "The operator offers free bicycle parking at the terminal."
+  Reason: Negation mismatch: only the claim contains a negative cue (never).
+
+$ python checker.py --source examples/source.txt --answer examples/negated.txt --json
+{
+  "groundedness_pct": 0.0,
+  "counts": {
+    "supported": 0,
+    "uncertain": 0,
+    "unsupported": 1
+  },
+  "claims": [
+    {
+      "claim": "The operator never offers free bicycle parking at the terminal.",
+      "source_id": 3,
+      "evidence": "The operator offers free bicycle parking at the terminal.",
+      "score": 0.9072664804291364,
+      "base_verdict": "supported",
+      "verdict": "unsupported",
+      "reasons": [
+        "Negation mismatch: only the claim contains a negative cue (never)."
+      ]
+    }
+  ]
+}
+
+$ python -m pytest -q
+............................................                             [100%]
+44 passed in 3.73s
